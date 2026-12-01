@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaTech | Diagnóstico BPMN com IA Gemini Flash</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-viewer.production.min.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">NOVA<span>TECH</span></div>
+      <div class="subbrand">DISTRIBUIDORA · ESTUDO BPMN</div>
+      <nav class="nav">
+        <!-- Grupo: Diagnóstico IA -->
+        <div class="nav-group">
+          <button class="nav-group-label active" data-page="ai-diagnostic">⚡ Diagnóstico IA</button>
+          <div class="nav-sub">
+            <button class="active" data-page="ai-diagnostic">⬡ Análise de modelo BPMN</button>
+            <button data-page="chatbot">💬 Chatbot</button>
+          </div>
+        </div>
+
+        <!-- Visão geral -->
+        <button data-page="overview">▦ Visão geral</button>
+
+        <!-- A empresa -->
+        <button data-page="company">▤ Quem Somos</button>
+
+        <!-- Grupo: Diagnósticos -->
+        <div class="nav-group">
+          <button class="nav-group-label" data-page="asis">◷ Diagnósticos</button>
+          <div class="nav-sub">
+            <button data-page="asis">◈ Diagnóstico AS-IS</button>
+            <button data-page="tobe">↗ Diagnóstico To-Be</button>
+            <button data-page="indicators">▥ Indicadores e Gráficos</button>
+          </div>
+        </div>
+
+        <!-- Plano de ação -->
+        <button data-page="roadmap">✓ Plano de ação</button>
+
+        <!-- Histórico -->
+        <button data-page="history">🗄 Histórico de Análises</button>
+      </nav>
+      <div class="side-note">
+        PROJETO ACADÊMICO &amp; IA<br>
+        Diagnóstico automatizado de fluxos BPMN 2.0 com Gemini Flash em tempo real.
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topline">
+        <span class="tag">CONSULTORIA BPMN · GEMINI FLASH REAL-TIME</span>
+        <div class="actions">
+          <button class="btn ghost" onclick="window.print()">Imprimir / salvar PDF</button>
+          <button class="btn primary" onclick="generalReport()">↓ Relatório geral PDF</button>
+        </div>
+      </div>
+
+      <!-- NOVA SEÇÃO: DIAGNÓSTICO VIA ARQUIVO .BPMN + GEMINI FLASH -->
+      <section id="ai-diagnostic" class="page active">
+        <div class="hero">
+          <div class="eyebrow">ANÁLISE INTELIGENTE DE PROCESSOS · GEMINI FLASH</div>
+          <h1>Diagnóstico em tempo real a partir do seu arquivo BPMN.</h1>
+          <p>Insira o arquivo de modelagem do processo (<code>.bpmn</code> ou <code>.bmpn</code>), adicione o contexto operacional da empresa e receba o diagnóstico AS-IS, gargalos, propostas TO-BE e KPIs gerados ao vivo pela IA.</p>
+        </div>
+
+        <div class="two">
+          <!-- CARD DE UPLOAD E CONTEXTO -->
+          <div class="card">
+            <h3>1. Arquivo BPMN e Contexto Operacional</h3>
+            <p>Carregue o arquivo XML exportado do seu modelador (Camunda, Bizagi, Draw.io, etc.).</p>
+
+            <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Selecionar arquivo BPMN">
+              <input type="file" id="bpmnFileInput" accept=".bpmn,.bmpn,.xml,text/xml,application/xml" hidden>
+              <div class="dropzone-icon">⇪</div>
+              <strong id="fileLabel">Clique para selecionar ou arraste o arquivo .bpmn / .bmpn</strong>
+              <small class="muted">Formatos suportados: .bpmn, .bmpn, .xml (até 10 MB)</small>
+            </div>
+
+            <div class="actions" style="margin-top:10px">
+              <button type="button" class="btn ghost" onclick="loadSampleBpmn()">Carregar exemplo NovaTech (.bpmn)</button>
+              <button type="button" class="btn ghost" onclick="resetBpmnUpload()">Limpar</button>
+            </div>
+
+            <div class="saved-models-box" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+              <label class="muted" for="savedModelsSelect">Modelos BPMN Salvos (SQLite)</label>
+              <div class="actions" style="margin-top:5px">
+                <select id="savedModelsSelect" class="input-field" style="flex:1;margin:0">
+                  <option value="">Carregando modelos salvos...</option>
+                </select>
+                <button type="button" class="btn" onclick="loadSelectedSavedModel()">Carregar</button>
+                <button type="button" class="btn ghost" style="color:var(--red)" onclick="deleteSelectedSavedModel()" title="Excluir modelo selecionado">✕</button>
+              </div>
+            </div>
+
+            <div style="margin-top:16px">
+              <label class="muted" for="analysisMode">Foco do Diagnóstico</label>
+              <select id="analysisMode" class="input-field">
+                <option value="full" selected>Diagnóstico Completo (AS-IS, Gargalos, TO-BE e KPIs)</option>
+                <option value="asis">Apenas Diagnóstico AS-IS (Falhas e Riscos)</option>
+                <option value="tobe">Apenas Redesenho TO-BE (Automação e Controles)</option>
+                <option value="kpis">Apenas Indicadores (KPIs e Governança)</option>
+              </select>
+
+              <label class="muted" for="businessContext">Contexto do Negócio (opcional)</label>
+              <textarea id="businessContext" rows="4" class="input-field" placeholder="Ex.: Empresa distribuidora com 30 funcionários. Sofremos com atrasos na conferência de estoque, compras urgentes sem aprovação e falhas de comunicação entre Vendas e Expedição..."></textarea>
+            </div>
+
+            <div class="actions" style="margin-top:14px">
+              <button id="btnAnalyzeBpmn" class="btn primary" onclick="startRealtimeDiagnosis()" disabled>
+                ⚡ Analisar com Gemini Flash
+              </button>
+              <button id="btnStopStream" class="btn hidden" onclick="stopRealtimeDiagnosis()">
+                ■ Interromper
+              </button>
+            </div>
+          </div>
+
+          <!-- CARD DE MÉTRICAS EXTRAÍDAS DO XML -->
+          <div class="card">
+            <div class="section-head" style="margin-top:0">
+              <div>
+                <h3>2. Estrutura Extraída do Diagrama</h3>
+                <p>Leitura automática dos elementos BPMN 2.0</p>
+              </div>
+              <span id="xmlStatusPill" class="pill amber">Aguardando arquivo</span>
+            </div>
+
+            <div class="grid" style="grid-template-columns:repeat(2,1fr);margin:14px 0">
+              <div class="metric">
+                <small>Atividades / Tarefas</small>
+                <strong id="statTasks">0</strong>
+                <small id="statManualTasks">0 manuais / humanas</small>
+              </div>
+              <div class="metric">
+                <small>Gateways (Decisões)</small>
+                <strong id="statGateways">0</strong>
+                <small>Pontos de desvio</small>
+              </div>
+              <div class="metric">
+                <small>Raias / Setores (Lanes)</small>
+                <strong id="statLanes">0</strong>
+                <small>Participantes mapeados</small>
+              </div>
+              <div class="metric">
+                <small>Eventos e Fluxos</small>
+                <strong id="statFlows">0</strong>
+                <small>Conexões de sequência</small>
+              </div>
+            </div>
+
+            <div id="extractedElementsPreview" class="extracted-box">
+              <p class="muted">Nenhum arquivo carregado. Insira um arquivo <code>.bpmn</code> para visualizar as raias, atividades e decisões identificadas.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- VISUALIZADOR GRÁFICO DO DIAGRAMA -->
+        <div id="visualPreviewCard" class="card hidden" style="margin-top:15px">
+          <div class="section-head" style="margin-top:0">
+            <div>
+              <h3>3. Pré-visualização Visual do Fluxo BPMN</h3>
+              <p id="diagramSubtitle">Renderização gráfica do arquivo importado</p>
+            </div>
+          </div>
+          <div id="bpmnCanvas" class="bpmn-viewer-box"></div>
+        </div>
+
+        <!-- RESULTADO DO STREAMING EM TEMPO REAL -->
+        <div id="aiResultCard" class="card hidden" style="margin-top:15px">
+          <div class="section-head" style="margin-top:0">
+            <div>
+              <h3>4. Diagnóstico da IA · Gemini Flash</h3>
+              <p id="streamStatusText">Conectado ao modelo gemini-2.5-flash</p>
+            </div>
+            <div class="actions">
+              <span id="liveBadge" class="pill green">● EM TEMPO REAL</span>
+              <button class="btn" onclick="exportAiDiagnosisPdf()">↓ Exportar Diagnóstico PDF</button>
+            </div>
+          </div>
+          <div id="aiQuickLinks" class="actions hidden" style="margin-bottom:14px;padding:12px;background:#0d1525;border:1px solid var(--line);border-radius:10px">
+            <span class="muted" style="font-size:13px;margin-right:6px">Páginas alimentadas com este relatório:</span>
+            <button class="btn" onclick="showPage('asis')">◈ Diagnóstico AS-IS</button>
+            <button class="btn" onclick="showPage('tobe')">↗ Diagnóstico To-Be</button>
+            <button class="btn" onclick="showPage('indicators')">▥ Indicadores e Gráficos</button>
+          </div>
+          <div id="aiStreamOutput" class="ai-markdown-body"></div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO: VISÃO GERAL -->
+      <section id="overview" class="page">
+        <div class="hero">
+          <div class="eyebrow">DIAGNÓSTICO DE PROCESSOS · NOVATECH</div>
+          <h1>Do retrabalho à integração: redesenhando a operação.</h1>
+          <p>A NovaTech Distribuidora cresceu, mas seus setores continuaram trabalhando de forma isolada. Este projeto mapeia o fluxo atual (AS-IS), identifica gargalos e propõe um processo integrado (TO-BE) com responsabilidades, decisões e indicadores.</p>
+          <div class="actions" style="margin-top:20px">
+            <button class="btn primary" onclick="showPage('ai-diagnostic')">Analisar meu arquivo .BPMN →</button>
+            <button class="btn" onclick="showPage('asis')">Explorar caso AS-IS</button>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="metric"><small>Tempo médio do pedido</small><strong class="bad">5 dias</strong><small>AS-IS · estimativa simulada</small></div>
+          <div class="metric"><small>Pedidos com retrabalho</small><strong class="bad">18%</strong><small>AS-IS · estimativa simulada</small></div>
+          <div class="metric"><small>Confiabilidade do estoque</small><strong>82%</strong><small>AS-IS · estimativa simulada</small></div>
+          <div class="metric"><small>Meta de entrega no prazo</small><strong class="good">≥ 95%</strong><small>TO-BE · meta proposta</small></div>
+        </div>
+        <div class="two">
+          <div class="card">
+            <h3>O problema em uma frase</h3>
+            <p>Vendas promete sem consultar saldo confiável; estoque atualiza planilhas manualmente; compras só percebe a falta quando recebe a solicitação; financeiro descobre o compromisso depois.</p>
+            <span class="pill">Processos desconectados</span>
+          </div>
+          <div class="card">
+            <h3>O que o projeto entrega</h3>
+            <ul class="list">
+              <li>Diagnóstico automatizado via arquivo <code>.bpmn</code> com IA Gemini Flash em tempo real.</li>
+              <li>Mapeamento do processo atual (AS-IS) e seus gargalos.</li>
+              <li>Fluxo futuro (TO-BE) com pontos de controle e automação.</li>
+              <li>Indicadores e metas para acompanhar resultados.</li>
+              <li>Exportação de relatórios PDF.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO: A EMPRESA -->
+      <section id="company" class="page">
+        <div class="section-head">
+          <div><h2>Perfil da empresa</h2><p>Contexto de referência utilizado para demonstrar a aplicação da modelagem.</p></div>
+          <button class="btn" onclick="makeReport('company')">PDF deste tema</button>
+        </div>
+        <div class="two">
+          <div class="card">
+            <h3>NovaTech Distribuidora Ltda.</h3>
+            <p>Empresa de médio porte que comercializa equipamentos de informática e acessórios para pequenas empresas e consumidores finais.</p>
+            <table class="table">
+              <tr><th>Característica</th><th>Descrição</th></tr>
+              <tr><td>Segmento</td><td>Distribuição e comércio</td></tr>
+              <tr><td>Equipe</td><td>32 colaboradores (simulado)</td></tr>
+              <tr><td>Operação</td><td>Pedidos, compras, armazenagem e entrega</td></tr>
+              <tr><td>Sistemas</td><td>Planilhas, e-mail e sistema financeiro sem integração</td></tr>
+              <tr><td>Problema central</td><td>Ausência de fluxo único e dados atualizados</td></tr>
+            </table>
+          </div>
+          <div class="card">
+            <h3>Objetivo do projeto</h3>
+            <p>Padronizar o ciclo do pedido, desde o registro da venda até a confirmação financeira e a entrega, reduzindo falhas de comunicação e melhorando a rastreabilidade.</p>
+            <h3 style="margin-top:18px">Escopo</h3>
+            <ul class="list">
+              <li>Entrada e validação do pedido.</li>
+              <li>Consulta e reserva de estoque.</li>
+              <li>Solicitação e aprovação de compras.</li>
+              <li>Verificação financeira e faturamento.</li>
+              <li>Separação, expedição e baixa do estoque.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO: CHATBOT -->
+      <section id="chatbot" class="page">
+        <div class="hero">
+          <div class="eyebrow">ASSISTENTE INTELIGENTE · GEMINI FLASH</div>
+          <h1>Chatbot de Consultoria em Processos</h1>
+          <p>Tire dúvidas, explore conceitos BPMN, peça sugestões de melhoria ou converse sobre o diagnóstico da empresa com nossa IA especializada em gestão de processos.</p>
+        </div>
+
+        <div class="two">
+          <div class="card" style="display:flex;flex-direction:column;gap:12px">
+            <h3>💬 Conversa com a IA</h3>
+            <div id="chatMessages" class="chat-messages">
+              <div class="chat-bubble bot">
+                <strong>Assistente IA</strong>
+                <p>Olá! Sou seu assistente de consultoria em processos. Posso ajudar com dúvidas sobre BPMN, análise AS-IS/TO-BE, gargalos operacionais ou qualquer aspecto do diagnóstico da empresa. Como posso ajudar?</p>
+              </div>
+            </div>
+            <div class="chat-input-row">
+              <textarea id="chatInput" class="input-field" rows="2" placeholder="Digite sua dúvida ou pergunta sobre processos..."></textarea>
+              <div class="actions" style="margin-top:8px">
+                <button id="btnSendChat" class="btn primary" onclick="sendChatMessage()">➤ Enviar</button>
+                <button class="btn ghost" onclick="clearChat()">🗑 Limpar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>💡 Sugestões de perguntas</h3>
+            <ul class="list">
+              <li><a href="#" class="chat-suggestion" onclick="useSuggestion('O que é um gargalo de processo e como identificá-lo?')">O que é um gargalo de processo e como identificá-lo?</a></li>
+              <li><a href="#" class="chat-suggestion" onclick="useSuggestion('Como o BPMN 2.0 pode ajudar na padronização de fluxos?')">Como o BPMN 2.0 pode ajudar na padronização de fluxos?</a></li>
+              <li><a href="#" class="chat-suggestion" onclick="useSuggestion('Quais são as principais diferenças entre AS-IS e TO-BE?')">Quais são as principais diferenças entre AS-IS e TO-BE?</a></li>
+              <li><a href="#" class="chat-suggestion" onclick="useSuggestion('Como priorizar melhorias no Plano de Ação?')">Como priorizar melhorias no Plano de Ação?</a></li>
+              <li><a href="#" class="chat-suggestion" onclick="useSuggestion('Que KPIs são mais relevantes para uma distribuidora?')">Que KPIs são mais relevantes para uma distribuidora?</a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO: DIAGNÓSTICO AS-IS -->
+      <section id="asis" class="page">
+        <div class="section-head">
+          <div><h2>Diagnóstico do processo atual · AS-IS</h2><p>Como o trabalho acontece hoje na empresa e onde estão os gargalos e falhas.</p></div>
+          <button class="btn" onclick="makeReport('asis')">PDF AS-IS</button>
+        </div>
+        <div class="report-selector-bar card">
+          <div class="report-selector-info">
+            <span class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.6px">Relatório ativo</span>
+            <strong class="active-report-badge">Exemplo padrão NovaTech</strong>
+          </div>
+          <div class="actions">
+            <select class="input-field report-select" onchange="selectDiagnosticReport(this.value)" style="margin:0;min-width:260px">
+              <option value="">Exemplo padrão NovaTech</option>
+            </select>
+          </div>
+        </div>
+        <div id="asisContent"></div>
+      </section>
+
+      <!-- SEÇÃO: PROCESSO TO-BE -->
+      <section id="tobe" class="page">
+        <div class="section-head">
+          <div><h2>Processo otimizado · TO-BE</h2><p>Modelo gráfico BPMN TO-BE proposto pela IA com sistema integrado, regras de negócio e controles.</p></div>
+          <button class="btn" onclick="makeReport('tobe')">PDF TO-BE</button>
+        </div>
+        <div class="report-selector-bar card">
+          <div class="report-selector-info">
+            <span class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.6px">Relatório ativo</span>
+            <strong class="active-report-badge">Exemplo padrão NovaTech</strong>
+          </div>
+          <div class="actions">
+            <select class="input-field report-select" onchange="selectDiagnosticReport(this.value)" style="margin:0;min-width:260px">
+              <option value="">Exemplo padrão NovaTech</option>
+            </select>
+          </div>
+        </div>
+        <div id="tobeContent"></div>
+      </section>
+
+      <!-- SEÇÃO: INDICADORES -->
+      <section id="indicators" class="page">
+        <div class="section-head">
+          <div><h2>Indicadores e Gráficos (KPIs)</h2><p>Comparação entre a situação anterior (AS-IS) e os ganhos projetados com a implementação do TO-BE.</p></div>
+          <button class="btn" onclick="makeReport('indicators')">PDF dos indicadores</button>
+        </div>
+        <div class="report-selector-bar card">
+          <div class="report-selector-info">
+            <span class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.6px">Relatório ativo</span>
+            <strong class="active-report-badge">Exemplo padrão NovaTech</strong>
+          </div>
+          <div class="actions">
+            <select class="input-field report-select" onchange="selectDiagnosticReport(this.value)" style="margin:0;min-width:260px">
+              <option value="">Exemplo padrão NovaTech</option>
+            </select>
+          </div>
+        </div>
+        <div id="indicatorsContent"></div>
+      </section>
+
+      <!-- SEÇÃO: PLANO DE AÇÃO -->
+      <section id="roadmap" class="page">
+        <div class="section-head">
+          <div><h2>Plano de implantação</h2><p>Sequência sugerida para transformar o modelo TO-BE em rotina operacional.</p></div>
+          <button class="btn" onclick="makeReport('roadmap')">PDF do plano</button>
+        </div>
+        <div class="card">
+          <table class="table">
+            <tr><th>Etapa</th><th>Atividade</th><th>Responsável</th><th>Prazo</th></tr>
+            <tr><td>1 · Diagnóstico</td><td>Validar mapa BPMN AS-IS e medir linha de base.</td><td>Gestor de processos</td><td>Semanas 1–2</td></tr>
+            <tr><td>2 · Padronização</td><td>Definir regras, alçadas e matriz RACI.</td><td>Gestores das áreas</td><td>Semanas 3–4</td></tr>
+            <tr><td>3 · Tecnologia</td><td>Configurar ERP, integrações e alertas.</td><td>TI / Fornecedor</td><td>Semanas 5–8</td></tr>
+            <tr><td>4 · Piloto e Go-Live</td><td>Testar fluxo, treinar equipes e iniciar operação.</td><td>Operações / RH</td><td>Semanas 9–12</td></tr>
+          </table>
+        </div>
+      </section>
+
+      <!-- SEÇÃO: LABORATÓRIO BPMN -->
+      <section id="workshop" class="page">
+        <div class="section-head">
+          <div><h2>Laboratório BPMN: monte seu fluxo</h2><p>Crie etapas manualmente e envie o resultado diretamente para análise do Gemini Flash.</p></div>
+          <button class="btn primary" onclick="sendBuilderToGemini()">⚡ Diagnosticar este fluxo com IA</button>
+        </div>
+        <div class="two">
+          <div class="card">
+            <h3>Adicionar elemento ao fluxo</h3>
+            <label class="muted" for="stepType">Elemento BPMN</label>
+            <select id="stepType" class="input-field">
+              <option value="start">Evento inicial</option>
+              <option value="task" selected>Atividade</option>
+              <option value="gateway">Gateway (decisão)</option>
+              <option value="end">Evento final</option>
+            </select>
+            <label class="muted" for="stepName">Nome da etapa</label>
+            <input id="stepName" class="input-field" placeholder="Ex.: Conferir saldo em planilha">
+            <label class="muted" for="stepOwner">Setor responsável</label>
+            <select id="stepOwner" class="input-field">
+              <option>Vendas</option>
+              <option>Estoque</option>
+              <option>Compras</option>
+              <option>Financeiro</option>
+              <option>TI / Sistema</option>
+              <option>Expedição</option>
+            </select>
+            <button class="btn primary" onclick="addBuilderStep()">＋ Adicionar etapa</button>
+            <button class="btn ghost" onclick="clearBuilder()">Limpar fluxo</button>
+          </div>
+          <div class="card">
+            <div class="section-head" style="margin-top:0">
+              <div><h3>Fluxo em construção</h3><p>Será convertido em XML BPMN 2.0 ao enviar para a IA</p></div>
+              <span class="pill amber" id="stepCounter">0 etapas</span>
+            </div>
+            <div id="builderCanvas" class="process-wrap" style="min-height:140px">
+              <p class="muted">Seu fluxo está vazio. Adicione a primeira etapa para começar.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO: FONTES -->
+      <section id="sources" class="page">
+        <div class="section-head">
+          <div><h2>Conceitos e referências</h2><p>Fundamentação metodológica BPMN 2.0 e análise de processos.</p></div>
+        </div>
+        <div class="card">
+          <h3>BPMN 2.0 — Object Management Group (OMG)</h3>
+          <p>Padrão internacional de modelagem de processos de negócio baseado em XML interoperável entre ferramentas de modelagem e motores de execução.</p>
+          <a class="source" href="https://www.omg.org/bpmn/" target="_blank" rel="noopener">Especificação Oficial OMG BPMN ↗</a>
+        </div>
+      </section>
+
+      <!-- SEÇÃO: HISTÓRICO DE ANÁLISES -->
+      <section id="history" class="page">
+        <div class="section-head">
+          <div>
+            <h2>🗄 Histórico de Análises</h2>
+            <p>Todas as análises BPMN realizadas pela IA, persistidas no banco de dados local (SQLite).</p>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" onclick="loadHistory()">↺ Atualizar</button>
+          </div>
+        </div>
+
+        <!-- Estatísticas rápidas -->
+        <div class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:18px">
+          <div class="metric">
+            <small>Total de análises</small>
+            <strong id="histTotal">—</strong>
+            <small>salvas no banco</small>
+          </div>
+          <div class="metric">
+            <small>Última análise</small>
+            <strong id="histLastDate" style="font-size:16px">—</strong>
+            <small id="histLastFile">—</small>
+          </div>
+          <div class="metric">
+            <small>Banco de dados</small>
+            <strong style="font-size:16px">SQLite</strong>
+            <small>data/novatech.db</small>
+          </div>
+        </div>
+
+        <!-- Tabela de histórico -->
+        <div class="card" style="padding:0;overflow:hidden">
+          <div id="historyTableWrap" style="overflow-x:auto">
+            <table class="table" id="historyTable">
+              <thead>
+                <tr>
+                  <th>#ID</th>
+                  <th>Arquivo</th>
+                  <th>Foco</th>
+                  <th>Tarefas</th>
+                  <th>Raias</th>
+                  <th>Data</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="historyTbody">
+                <tr><td colspan="7" class="muted" style="padding:24px;text-align:center">Carregando…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="actions" style="padding:14px;border-top:1px solid var(--line)">
+            <button class="btn ghost" id="histPrevBtn" onclick="histChangePage(-1)" disabled>‹ Anterior</button>
+            <span id="histPageInfo" class="muted" style="font-size:13px">—</span>
+            <button class="btn ghost" id="histNextBtn" onclick="histChangePage(1)" disabled>Próxima ›</button>
+          </div>
+        </div>
+
+        <!-- Modal de visualização da análise -->
+        <div id="analysisModal" class="modal-overlay hidden">
+          <div class="modal-box">
+            <div class="section-head" style="margin:0 0 14px">
+              <div>
+                <h3 id="modalTitle">Análise</h3>
+                <p id="modalMeta" class="muted"></p>
+              </div>
+              <div class="actions">
+                <button class="btn" onclick="closeAnalysisModal()">✕ Fechar</button>
+              </div>
+            </div>
+            <div id="modalBody" class="ai-markdown-body" style="max-height:60vh;overflow-y:auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">
+        NOVATECH DISTRIBUIDORA · Diagnóstico BPMN com Gemini Flash · 2026
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
