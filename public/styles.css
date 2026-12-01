@@ -53,10 +53,13 @@ code {
 .sidebar {
   background: #0e1628;
   border-right: 1px solid var(--line);
-  padding: 26px 18px;
+  padding: 24px 18px;
   position: sticky;
   top: 0;
   height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
 }
 
 .brand {
@@ -73,12 +76,14 @@ code {
   color: var(--muted);
   font-size: 11px;
   letter-spacing: 1.5px;
-  margin: 3px 0 30px;
+  margin: 3px 0 22px;
 }
 
 .nav {
   display: grid;
   gap: 4px;
+  margin-bottom: 18px;
+  flex: 0 0 auto;
 }
 
 .nav > button,
@@ -155,21 +160,19 @@ code {
 }
 
 .side-note {
-  position: absolute;
-  bottom: 24px;
-  left: 18px;
-  right: 18px;
+  margin-top: auto;
   color: var(--muted);
   font-size: 11px;
   border-top: 1px solid var(--line);
   padding-top: 14px;
+  flex-shrink: 0;
 }
 
 .main {
   padding: 34px clamp(18px, 4vw, 58px);
   max-width: 1500px;
   width: 100%;
-  margin: auto;
+  margin: 0 auto;
 }
 
 .topline {
@@ -664,6 +667,7 @@ section.page.active {
     overflow: auto;
     flex-wrap: wrap;
     gap: 4px;
+    margin-bottom: 0;
   }
   .nav > button,
   .nav-group-label {
@@ -846,4 +850,58 @@ section.page.active {
   height: 100%;
   border-radius: 20px;
   background: linear-gradient(90deg, #4fbebd, #61d6a5);
+}
+
+/* DOCUMENTAÇÃO PDF */
+.doc-viewer-card {
+  padding: 16px;
+}
+
+.doc-pdf-frame {
+  width: 100%;
+  height: 78vh;
+  min-height: 540px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0d1525;
+  display: block;
+}
+
+.actions a.btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media print {
+  body {
+    background: #fff;
+    color: #111;
+  }
+  .sidebar,
+  .topline,
+  .section-head .actions,
+  .section-head .btn,
+  .footer,
+  .toast {
+    display: none !important;
+  }
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .main {
+    padding: 0;
+    max-width: 100%;
+  }
+  .ai-markdown-body,
+  .card {
+    background: #fff;
+    color: #111;
+    border-color: #ccc;
+  }
+  .ai-markdown-body h1,
+  .ai-markdown-body h2,
+  .ai-markdown-body h3 {
+    color: #0b2239;
+  }
 }

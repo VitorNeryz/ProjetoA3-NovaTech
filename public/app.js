@@ -6,10 +6,11 @@ const titles = {
   asis:       'Diagnóstico AS-IS',
   tobe:       'Diagnóstico To-Be',
   indicators: 'Indicadores e Gráficos',
-  roadmap:    'Plano de Ação',
-  history:    'Histórico de Análises',
-  workshop:   'Laboratório BPMN',
-  sources:    'Fontes e conceitos'
+  roadmap:       'Plano de Ação',
+  history:       'Histórico de Análises',
+  documentation: 'Documentação',
+  workshop:      'Laboratório BPMN',
+  sources:       'Fontes e conceitos'
 };
 
 let currentBpmnXml = '';
@@ -34,6 +35,7 @@ function showPage(id) {
 
   // Carrega histórico automaticamente ao abrir a aba
   if (id === 'history') loadHistory();
+  if (id === 'documentation') loadDocumentationPdf();
 }
 
 // Adiciona listener a todos os botões de navegação (incluindo sub-menus)
@@ -534,18 +536,20 @@ function loadSampleBpmn() {
 function renderMarkdownSafe(md) {
   let html = escapeHtml(md);
 
-  // Títulos
+  // Separadores e títulos
+  html = html.replace(/^---$/gm, '<hr>');
   html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
   html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
-  html = html.replace(/^# (.+)$/gm, '<h2>$1</h2>');
-
-  // Negrito e código inline
-  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+  html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
 
   // Listas com marcador
   html = html.replace(/^\s*[-*]\s+(.+)$/gm, '<li>$1</li>');
   html = html.replace(/(<li>.*<\/li>\n?)+/g, (match) => `<ul>${match}</ul>`);
+
+  // Negrito, itálico e código inline
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s.,;:!?)]|$)/gm, '$1<em>$2</em>');
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
 
   // Parágrafos
   html = html
@@ -553,7 +557,7 @@ function renderMarkdownSafe(md) {
     .map((block) => {
       const trimmed = block.trim();
       if (!trimmed) return '';
-      if (/^<(h2|h3|ul|ol|table|pre)/.test(trimmed)) return trimmed;
+      if (/^<(h1|h2|h3|ul|ol|table|pre|hr)/.test(trimmed)) return trimmed;
       return `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
     })
     .join('\n');
@@ -1314,6 +1318,17 @@ function renderIndicatorsSection(ind) {
       </table>
     </div>
   `;
+}
+
+// ============================================================
+// DOCUMENTAÇÃO PDF
+// ============================================================
+function loadDocumentationPdf() {
+  const frame = document.getElementById('documentationFrame');
+  if (!frame || frame.dataset.loaded === 'true') return;
+
+  frame.src = 'docs/doc_a3_arquitetura_empresarial.pdf#view=FitH';
+  frame.dataset.loaded = 'true';
 }
 
 // Inicialização ao carregar a página

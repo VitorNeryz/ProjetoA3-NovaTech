@@ -44,6 +44,9 @@
 
         <!-- Histórico -->
         <button data-page="history">🗄 Histórico de Análises</button>
+
+        <!-- Documentação -->
+        <button data-page="documentation">📄 Documentação</button>
       </nav>
       <div class="side-note">
         PROJETO ACADÊMICO &amp; IA<br>
@@ -504,6 +507,28 @@
             </div>
             <div id="modalBody" class="ai-markdown-body" style="max-height:60vh;overflow-y:auto"></div>
           </div>
+        </div>
+      </section>
+
+      <!-- DOCUMENTAÇÃO PDF -->
+      <section id="documentation" class="page">
+        <div class="section-head" style="margin-top:0">
+          <div>
+            <h2>Documentação</h2>
+            <p>Documento de Arquitetura Empresarial (<code>public/docs/doc_a3_arquitetura_empresarial.pdf</code>)</p>
+          </div>
+          <div class="actions">
+            <a class="btn ghost" href="docs/doc_a3_arquitetura_empresarial.pdf" target="_blank" rel="noopener noreferrer">↗ Abrir em nova aba</a>
+            <a class="btn primary" href="docs/doc_a3_arquitetura_empresarial.pdf" download="doc_a3_arquitetura_empresarial.pdf">↓ Baixar PDF</a>
+          </div>
+        </div>
+
+        <div class="card doc-viewer-card">
+          <iframe
+            id="documentationFrame"
+            class="doc-pdf-frame"
+            title="Documentação Arquitetura Empresarial (PDF)"
+          ></iframe>
         </div>
       </section>
 
